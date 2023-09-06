@@ -1,0 +1,22 @@
+#!/bin/bash
+
+set -e
+
+if [ "$1" = '--upstream-version' ]; then
+    new_version="$2"
+else
+    printf "Missing --upstream-version argument" 1>&2
+    exit 1
+fi
+
+DEB_SOURCE="$(dpkg-parsechangelog -SSource)"
+
+work_dir="$(mktemp -d -t get-orig-source_${DEB_SOURCE}_${new_version}_XXXXXXX)"
+trap "rm -rf '$work_dir'" EXIT
+
+wget https://github.com/ron190/jsql-injection/releases/download/v${new_version}/jsql-injection-v${new_version}.jar -O ${work_dir}/jsql-injection.jar
+
+tar -zcvf ../jsql_$new_version.orig.tar.gz -C ${work_dir} .
+
+rm -rf $work_dir
+
